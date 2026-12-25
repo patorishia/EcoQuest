@@ -6,6 +6,15 @@ var Loading = new Phaser.Class({
     },
 
     preload: function() {
+        this.cameras.main.setBackgroundColor('#173b40');
+        this.add.text(500, 255, 'EcoQuest', {
+            fontFamily: 'Arial', fontSize: '42px', color: '#fff2c9', fontStyle: 'bold'
+        }).setOrigin(.5);
+        const progress = this.add.graphics();
+        this.load.on('progress', value => {
+            progress.clear().fillStyle(0x345d5d).fillRoundedRect(300, 310, 400, 12, 6);
+            if (value > 0) progress.fillStyle(0xb9df78).fillRoundedRect(300, 310, 400 * value, 12, 6);
+        });
         // Load assets
         this.load.image('tiles', 'Assets/Sprites/spritesheet.png');
         this.load.image('timer', 'Assets/PNG/Items/timer.png');
@@ -40,6 +49,7 @@ var Loading = new Phaser.Class({
     },
 
     create: function() {
-        this.scene.start('Game');
+        EcoVisuals.create(this);
+        this.scene.start('Menu');
     }
 });

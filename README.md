@@ -1,8 +1,16 @@
 # EcoQuest
 
-Jogo de plataformas em Phaser inspirado nas aventuras clássicas de exploração. O personagem recolhe lixo e embalagens enquanto evita perigos e procura a bandeira final.
+Jogo de plataformas em Phaser inspirado nas aventuras clássicas de exploração. Um alienígena perde o controlo da nave e cai numa Terra devastada pela poluição humana. Para regressar ao espaço, recicla as embalagens abandonadas e ajuda a recuperar o ambiente.
 
-O mapa atual inclui garrafas descartadas, lixo, espinhos, uma mosca e um tornado. A primeira bandeira desbloqueia a passagem depois de recolher as embalagens. A bandeira final exige a recolha de todos os itens.
+O reciclador da nave aproveita o plástico para fabricar peças e alimentar sondas de recuperação. À medida que o jogador recolhe embalagens e lixo, a chuva diminui, surge o sol e aparece vegetação. A bandeira final exige a recolha de todos os itens.
+
+O mapa e os sprites originais foram preservados.
+
+## Recuperação ambiental
+
+A barra superior mostra a recuperação ambiental e os itens recolhidos. A chuva, a poeira e a vegetação mudam com o progresso. Ao terminar, o alienígena embarca e a nave parte antes de aparecerem os resultados.
+
+O ecrã inicial permite começar com o botão Jogar ou com Enter. Durante a aventura, Esc regressa ao menu. Um toque curto na barra de espaço produz um salto mais baixo. Manter a tecla premida permite saltar mais alto.
 
 ## Executar
 
