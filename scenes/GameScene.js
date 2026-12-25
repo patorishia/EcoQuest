@@ -5,7 +5,7 @@ var Game = new Phaser.Class({
     },
 
     create: function () {
-        this.collectedWaters = 0;
+        this.collectedPackaging = 0;
         this.collectedTrash = 0;
         this.lives = 3;
         this.totalGameTime = 0;
@@ -40,7 +40,7 @@ var Game = new Phaser.Class({
         this.cursors = this.input.keyboard.createCursorKeys();
         this.spaceBar = this.cursors.space;
         const objects = map.getObjectLayer('Objects').objects;
-        this.totalWaters = objects.filter(o => o.name === 'water').length;
+        this.totalPackaging = objects.filter(o => o.name === 'packaging').length;
         this.totalTrash = objects.filter(o => o.name === 'trash').length;
         this.createObjectsFromLayer(objects);
         this.playerController = new PlayerController(this);
@@ -66,8 +66,8 @@ var Game = new Phaser.Class({
         for (const { x, y, name } of objects) {
             let sprite;
             switch (name) {
-                case 'water':
-                    sprite = this.matter.add.sprite(x + 10, y + 30, 'water', null, sensor);
+                case 'packaging':
+                    sprite = this.matter.add.sprite(x + 10, y + 30, 'packaging', null, sensor);
                     break;
                 case 'trash':
                     sprite = this.matter.add.sprite(x, y, 'garbage', null, sensor);
@@ -154,16 +154,16 @@ var Game = new Phaser.Class({
         this.flyController.update(time, delta);
         this.tornadoController.update(time, delta);
         this.bombController.update(time, delta);
-        if (this.yellowFlag && this.collectedWaters === this.totalWaters && !this.yellowFlag.getData('raised')) {
+        if (this.yellowFlag && this.collectedPackaging === this.totalPackaging && !this.yellowFlag.getData('raised')) {
             this.yellowFlag.setData('raised', true).play('Yflag');
         }
         if (this.greenFlag && this.collectedTrash === this.totalTrash && !this.greenFlag.getData('raised')) {
             this.greenFlag.setData('raised', true).play('Gflag');
         }
-        if (this.yellowFlag && this.collectedWaters < this.totalWaters && this.player.x > this.yellowFlag.x) {
+        if (this.yellowFlag && this.collectedPackaging < this.totalPackaging && this.player.x > this.yellowFlag.x) {
             this.player.setPosition(this.yellowFlag.x - 70, this.player.y);
             this.player.setVelocityX(0);
-            this.hint('Recolhe toda a água para avançar.');
+            this.hint('Recolhe todas as embalagens para avançar.');
         }
     }
 });

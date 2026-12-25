@@ -23,8 +23,8 @@ var PlayerController = new Phaser.Class({
     handleCollision: function (object) {
         if (!object.active || !object.getData) return;
         switch (object.getData('type')) {
-            case 'water':
-                this.scene.collectedWaters++;
+            case 'packaging':
+                this.scene.collectedPackaging++;
                 object.destroy();
                 this.scene.sound.play('popSound');
                 break;
@@ -44,7 +44,7 @@ var PlayerController = new Phaser.Class({
                 this.scene.bombController.activate();
                 break;
             case 'greenFlag':
-                if (this.scene.collectedTrash === this.scene.totalTrash && this.scene.collectedWaters === this.scene.totalWaters) {
+                if (this.scene.collectedTrash === this.scene.totalTrash && this.scene.collectedPackaging === this.scene.totalPackaging) {
                     this.scene.finish('Victory');
                 } else {
                     this.scene.hint('Recolhe todos os itens antes de terminar.');

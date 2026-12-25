@@ -42,7 +42,7 @@ test('o mapa contém os objetivos e camadas esperados', () => {
         assert.ok(map.layers.some(layer => layer.name === name), name);
     }
     const objects = map.layers.find(layer => layer.name === 'Objects').objects;
-    assert.ok(objects.some(o => o.name === 'water'));
+    assert.ok(objects.some(o => o.name === 'packaging'));
     assert.ok(objects.some(o => o.name === 'trash'));
     assert.ok(objects.some(o => o.name === 'greenFlag'));
 });

@@ -21,7 +21,7 @@ var UI = new Phaser.Class({
             this.lastLives = game.lives;
             this.hearts.forEach((heart, i) => heart.setTexture(i < game.lives ? 'heart-full' : 'heart-empty'));
         }
-        const text = 'Água ' + game.collectedWaters + '/' + game.totalWaters +
+        const text = 'Embalagens ' + game.collectedPackaging + '/' + game.totalPackaging +
             '     Lixo ' + game.collectedTrash + '/' + game.totalTrash + '     ' + game.totalGameTime + 's';
         if (this.status.text !== text) this.status.setText(text);
     },

@@ -115,7 +115,7 @@
                 {
                  "height":118.182,
                  "id":2,
-                 "name":"water",
+                 "name":"packaging",
                  "rotation":0,
                  "type":"Points",
                  "visible":true,
@@ -126,7 +126,7 @@
                 {
                  "height":124.242,
                  "id":4,
-                 "name":"water",
+                 "name":"packaging",
                  "rotation":0,
                  "type":"Points",
                  "visible":true,
@@ -137,7 +137,7 @@
                 {
                  "height":115.152,
                  "id":5,
-                 "name":"water",
+                 "name":"packaging",
                  "rotation":0,
                  "type":"Points",
                  "visible":true,
@@ -148,7 +148,7 @@
                 {
                  "height":136.364,
                  "id":6,
-                 "name":"water",
+                 "name":"packaging",
                  "rotation":0,
                  "type":"Points",
                  "visible":true,
@@ -170,7 +170,7 @@
                 {
                  "height":121.212,
                  "id":10,
-                 "name":"water",
+                 "name":"packaging",
                  "rotation":0,
                  "type":"Points",
                  "visible":true,
@@ -181,7 +181,7 @@
                 {
                  "height":127.273,
                  "id":11,
-                 "name":"water",
+                 "name":"packaging",
                  "rotation":0,
                  "type":"Points",
                  "visible":true,
@@ -280,7 +280,7 @@
                 {
                  "height":124.242,
                  "id":21,
-                 "name":"water",
+                 "name":"packaging",
                  "rotation":0,
                  "type":"Points",
                  "visible":true,

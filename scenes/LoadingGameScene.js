@@ -12,7 +12,7 @@ var Loading = new Phaser.Class({
         this.load.image('backgroundDesert', 'Assets/PNG/Background/colored_desert.png');
         this.load.image('backgroundGrass', 'Assets/PNG/Background/colored_grass.png');
         this.load.image('garbage', 'Assets/PNG/Items/drinkGarbage.png');
-        this.load.image('water', 'Assets/PNG/Items/bottleWater.png');
+        this.load.image('packaging', 'Assets/PNG/Items/packagingBottle.png');
         this.load.image('YflagDown', 'Assets/PNG/Items/flagYellow_down.png');
         this.load.image('GflagDown', 'Assets/PNG/Items/flagGreen_down.png');
         this.load.tilemapTiledJSON('map', 'Assets/Map/mapaTeste7.json');
