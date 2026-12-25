@@ -1,72 +1,33 @@
 var UI = new Phaser.Class({
     Extends: Phaser.Scene,
-
-    initialize: function UI() {
-        Phaser.Scene.call(this, { key: 'UI' });
-
-        this.lives = 3;
-        this.startTime = null;
-        this.gameStarted = false;
-        this.totalGameTime = 0;
-    },
-
-    preload: function () {
-        // Carregar recursos se necessário
-    },
-
+    initialize: function UI() { Phaser.Scene.call(this, { key: 'UI' }); },
     create: function () {
-        // Inicializa a UI
-        this.createHearts();
-        this.createTimeText();
+        this.lastLives = -1;
+        this.hintTimer = null;
+        this.add.rectangle(500, 35, 1000, 70, 0x173b40, 0.9);
+        this.hearts = [0, 1, 2].map(i => this.add.image(30 + i * 44, 35, 'heart-full').setDisplaySize(36, 36));
+        this.status = this.add.text(180, 35, '', { fontFamily: 'Arial', fontSize: '22px', color: '#ffffff' }).setOrigin(0, 0.5);
+        this.hintText = this.add.text(500, 92, '', {
+            fontFamily: 'Arial', fontSize: '20px', color: '#ffffff',
+            backgroundColor: '#173b40', padding: { x: 14, y: 8 }, align: 'center',
+            wordWrap: { width: 800 }
+        }).setOrigin(0.5).setVisible(false);
+        this.showHint('Setas para mover • Espaço para saltar');
     },
-
-    update: function (time, delta) {
-        if (this.gameStarted) {
-            this.updateTime();
+    update: function () {
+        const game = this.scene.get('Game');
+        if (!game.sys.isActive()) return;
+        if (this.lastLives !== game.lives) {
+            this.lastLives = game.lives;
+            this.hearts.forEach((heart, i) => heart.setTexture(i < game.lives ? 'heart-full' : 'heart-empty'));
         }
-
+        const text = 'Água ' + game.collectedWaters + '/' + game.totalWaters +
+            '     Lixo ' + game.collectedTrash + '/' + game.totalTrash + '     ' + game.totalGameTime + 's';
+        if (this.status.text !== text) this.status.setText(text);
     },
-
-    createHearts: function () {
-        const heartsY = 50;
-        const heartsX = 100;
-        this.hearts = [
-            this.add.image(this.cameras.main.width / 2 - heartsX, heartsY, 'heart-full').setScrollFactor(0).setDepth(10),
-            this.add.image(this.cameras.main.width / 2, heartsY, 'heart-full').setScrollFactor(0).setDepth(10),
-            this.add.image(this.cameras.main.width / 2 + heartsX, heartsY, 'heart-full').setScrollFactor(0).setDepth(10)
-        ];
-        this.updateHearts();
-    },
-
-    updateHearts: function () {
-        for (let i = 0; i < this.hearts.length; i++) {
-            this.hearts[i].setTexture(i < this.lives ? 'heart-full' : 'heart-empty');
-        }
-    },
-
-    createTimeText: function () {
-        this.timeText = this.add.text(20, 20, 'Tempo: 0s', { font: '32px Arial', fill: '#404040' })
-            .setScrollFactor(0)
-            .setDepth(10)
-            .setScale(1.5);
-    },
-
-    updateTime: function () {
-        if (this.startTime !== null) {
-            this.totalGameTime = Math.floor((this.game.loop.time - this.startTime) / 1000); // Tempo passado em segundos
-            this.timeText.setText('Tempo: ' + this.totalGameTime + 's');
-        }
-    },
-
-    startGame: function () {
-        if (!this.gameStarted) {
-            const cursors = this.input.keyboard.createCursorKeys();
-            if (cursors.left.isDown || cursors.right.isDown) {
-                this.gameStarted = true;
-                this.startTime = this.game.loop.time;
-                console.log('Game started at:', this.startTime);
-            }
-        }
-    },
-
+    showHint: function (message) {
+        this.hintTimer?.remove(false);
+        this.hintText.setText(message).setVisible(true);
+        this.hintTimer = this.time.delayedCall(2800, () => this.hintText.setVisible(false));
+    }
 });

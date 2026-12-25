@@ -1,40 +1,25 @@
 var Victory = new Phaser.Class({
     Extends: Phaser.Scene,
-
-    initialize: function Victory() {
-        Phaser.Scene.call(this, { key: 'Victory' });
-    },
-
-    create: function (data) {
-        // Reproduz o som de Game Over
+    initialize: function Victory() { Phaser.Scene.call(this, { key: 'Victory' }); },
+    create: function (data = {}) {
         this.sound.play('victorySound');
-
-        var gameTime = data.time || 0; // Pega o tempo passado, ou 0 se não estiver definido
-        const { width, height } = this.scale;
-
-        this.add.text(width * 0.5, height * 0.3, 'Vitória', {
-            fontSize: '52px',
-            color: '#fff',
-            align: 'center',
-            fontStyle: 'bold',
-
-        }).setOrigin(0.5);
-
-        this.add.text(width * 0.5, height * 0.2, 'Tempo de Jogo: ' + gameTime + 's', {
-            fontSize: '30px',
-            color: '#fff',
-            align: 'center'
-        }).setOrigin(0.5);
-
-        const button = this.add.rectangle(width * 0.5, height * 0.55, 150, 75, 0xffffff)
-            .setInteractive();
-        button.on('pointerdown', () => {
-            this.scene.start('Game'); // Reinicia a cena de jogo
-        });
-
-
-        this.add.text(button.x, button.y, 'Play Again', {
-            color: '#000000'
-        }).setOrigin(0.5);
+        drawEndScreen(this, 'Vitória!', data.time || 0, 0xa5efba);
     }
 });
+
+function drawEndScreen(scene, title, time, color) {
+    const { width, height } = scene.scale;
+    scene.cameras.main.setBackgroundColor('#173b40');
+    scene.add.text(width / 2, height * 0.32, title, {
+        fontFamily: 'Arial', fontSize: '52px', color: '#ffffff', fontStyle: 'bold'
+    }).setOrigin(0.5);
+    scene.add.text(width / 2, height * 0.46, 'Tempo de jogo: ' + time + 's', {
+        fontFamily: 'Arial', fontSize: '26px', color: '#ffffff'
+    }).setOrigin(0.5);
+    const button = scene.add.rectangle(width / 2, height * 0.65, 220, 62, color)
+        .setInteractive({ useHandCursor: true });
+    scene.add.text(button.x, button.y, 'Jogar outra vez', {
+        fontFamily: 'Arial', fontSize: '22px', color: '#173b40'
+    }).setOrigin(0.5);
+    button.once('pointerup', () => scene.scene.start('Game'));
+}

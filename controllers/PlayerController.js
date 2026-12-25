@@ -1,129 +1,67 @@
 var PlayerController = new Phaser.Class({
-    Extends: Phaser.Events.EventEmitter,
-
     initialize: function PlayerController(scene) {
         this.scene = scene;
-        this.player = scene.player; // Referencia o jogador já criado na cena
+        this.player = scene.player;
         this.cursors = scene.cursors;
         this.spaceBar = scene.spaceBar;
-
-        this.createPlayerAnimations();
-
-        
+        const anims = scene.anims;
+        if (!anims.exists('player-idle')) anims.create({ key: 'player-idle', frames: [{ key: 'player', frame: '5.png' }] });
+        if (!anims.exists('player-jump')) anims.create({ key: 'player-jump', frames: [{ key: 'player', frame: '4.png' }] });
+        if (!anims.exists('player-walk')) anims.create({
+            key: 'player-walk', frames: anims.generateFrameNames('player', { start: 6, end: 7, suffix: '.png' }),
+            frameRate: 10, repeat: -1
+        });
     },
-
-    update: function (time, delta) {
-        this.handleMovement();
+    update: function () {
+        const grounded = this.scene.isGrounded();
+        const direction = Number(this.cursors.right.isDown) - Number(this.cursors.left.isDown);
+        this.player.setVelocityX(direction * 10);
+        if (direction) this.player.setFlipX(direction < 0);
+        if (Phaser.Input.Keyboard.JustDown(this.spaceBar) && grounded) this.player.setVelocityY(-12);
+        this.player.play(!grounded ? 'player-jump' : direction ? 'player-walk' : 'player-idle', true);
     },
-
-    handleMovement: function () {
-
-        // Verifica se o jogador está no chão
-        const isOnGround = this.player.body.velocity.y === 0; // Ou use uma abordagem mais robusta
-
-        const speed = 10;
-        if (this.cursors.left.isDown) {
-            this.player.flipX = true;
-            this.player.setVelocityX(-speed);
-            this.player.anims.play('player-walk', true);
-        } else if (this.cursors.right.isDown) {
-            this.player.flipX = false;
-            this.player.setVelocityX(speed);
-            this.player.anims.play('player-walk', true);
-        } else {
-            this.player.setVelocityX(0);
-            this.player.anims.play('player-idle', true);
-        }
-
-        if (this.spaceBar.isDown && isOnGround) {
-            this.player.setVelocityY(-12);
-            this.player.anims.play('player-jump', true);
-            this.isOnGround = false; // Desative a flag até o jogador retornar ao chão
-        }
-
-    },
-
-    handleCollision: function (data) {
-        const body = data.bodyB; // Objeto com o qual o jogador colidiu
-        const gameObject = body.gameObject;
-
-        if (!gameObject) return;
-
-        // Verifica se o gameObject é um tipo específico
-        const type = gameObject.getData('type');
-        
-        if (body.gameObject === this.player) {
-            switch (type) {
-                case 'water':
-                    this.scene.itemCount.water++;
-                    this.scene.collectedWaters++;
-                    gameObject.destroy();
-                    this.scene.sound.play('popSound');
-                    break;
-
-                case 'trash':
-                    this.scene.itemCount.trash++;
-                    this.scene.collectedTrash++;
-                    gameObject.destroy();
-                    this.scene.sound.play('popSound');
-                    break;
-
-                case 'spike':
-                    this.scene.start('GameOver', { time: this.scene.totalGameTime });
-                    break;
-
-                case 'bomb':
-                    if (!this.scene.bombActivated && this.scene.bomb) {
-                        this.scene.bomb.setVisible(true);
-                        this.scene.bombRolling = true;
-                        this.scene.bombRollStartTime = this.scene.time.now;
-                        this.scene.bombActivated = true;
-                        if (this.scene.boxExplosive) {
-                            this.scene.boxExplosive.anims.play('box');
-                        }
-                    }
-                    break;
-
-                case 'tornado':
-                case 'fly':
-                    this.loseLife(1);
-                    break;
-
-                default:
-                    // Caso padrão para qualquer outro tipo
-                    break;
-            }
+    handleCollision: function (object) {
+        if (!object.active || !object.getData) return;
+        switch (object.getData('type')) {
+            case 'water':
+                this.scene.collectedWaters++;
+                object.destroy();
+                this.scene.sound.play('popSound');
+                break;
+            case 'trash':
+                this.scene.collectedTrash++;
+                object.destroy();
+                this.scene.sound.play('popSound');
+                break;
+            case 'spike':
+                this.loseLife(1);
+                break;
+            case 'fly':
+            case 'tornado':
+                this.loseLife(1);
+                break;
+            case 'box':
+                this.scene.bombController.activate();
+                break;
+            case 'greenFlag':
+                if (this.scene.collectedTrash === this.scene.totalTrash && this.scene.collectedWaters === this.scene.totalWaters) {
+                    this.scene.finish('Victory');
+                } else {
+                    this.scene.hint('Recolhe todos os itens antes de terminar.');
+                }
+                break;
         }
     },
-
     loseLife: function (amount) {
-        this.scene.lives -= amount;
-        if (this.scene.lives <= 0) {
-            this.scene.start('GameOver', { time: this.scene.totalGameTime });
+        const scene = this.scene;
+        if (scene.finished || scene.time.now < scene.invulnerableUntil) return;
+        scene.lives = Math.max(0, scene.lives - amount);
+        scene.invulnerableUntil = scene.time.now + 1500;
+        if (scene.lives === 0) {
+            scene.finish('GameOver');
+            return;
         }
-    },
-
- 
-createPlayerAnimations: function () {
-    this.scene.anims.create({
-        key: 'player-idle',
-        frames: [{ key: 'player', frame: '5.png' }]
-    });
-
-    this.scene.anims.create({
-        key: 'player-jump',
-        frames: [{ key: 'player', frame: '4.png' }]
-    });
-
-    this.scene.anims.create({
-        key: 'player-walk',
-        frames: this.scene.anims.generateFrameNames('player', {
-            start: 6,
-            end: 7,
-            suffix: '.png'
-        }),
-        frameRate: 10,
-        repeat: -1
-    });
-}
+        this.player.setAlpha(0.5);
+        scene.time.delayedCall(1500, () => { if (this.player.active) this.player.setAlpha(1); });
+    }
 });
