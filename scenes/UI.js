@@ -10,7 +10,7 @@ var UI = new Phaser.Class({
         this.hearts = [0, 1, 2].map(i => this.add.image(42 + i * 36, 42, 'heart-full').setDisplaySize(32, 30));
         const style = { fontFamily: 'Arial', fontSize: '19px', fontStyle: 'bold', color: '#edf5dc' };
         this.items = this.add.text(165, 42, '', style).setOrigin(0, .5);
-        this.timer = this.add.text(958, 42, '', { ...style, color: '#b9df78' }).setOrigin(1, .5);
+        this.timer = this.add.text(918, 42, '', { ...style, color: '#b9df78' }).setOrigin(1, .5);
         this.recovery = this.add.text(38, 76, '', { fontFamily: 'Arial', fontSize: '14px', color: '#cde4bd' }).setOrigin(0, .5);
         this.bar = this.add.graphics();
         this.lastProgress = -1;
@@ -24,6 +24,7 @@ var UI = new Phaser.Class({
             wordWrap: { width: 800 }
         }).setOrigin(.5).setVisible(false);
         this.showHint('Recolhe os itens e evita os perigos.');
+        SoundSettings.addButton(this, 'Game', true);
     },
     update: function () {
         const game = this.scene.get('Game');
@@ -48,14 +49,38 @@ var UI = new Phaser.Class({
         if (progress !== this.lastProgress) {
             this.lastProgress = progress;
             this.recovery.setText('Recuperação ambiental  ' + progress + '%');
-            this.bar.clear().fillStyle(0x355d59).fillRoundedRect(260, 71, 698, 10, 5);
-            if (progress > 0) this.bar.fillStyle(0xb9df78).fillRoundedRect(260, 71, 698 * progress / 100, 10, 5);
+            this.bar.clear().fillStyle(0x355d59).fillRoundedRect(260, 71, 658, 10, 5);
+            if (progress > 0) this.bar.fillStyle(0xb9df78).fillRoundedRect(260, 71, 658 * progress / 100, 10, 5);
         }
     },
     showHint: function (message) {
         this.hintTimer?.remove(false);
         this.hintText.setText(message).setVisible(true);
         this.hintTimer = this.time.delayedCall(2800, () => this.hintText.setVisible(false));
+    },
+    showVictoryBadge: function () {
+        this.hintTimer?.remove(false);
+        this.hintText.setVisible(false);
+        const panel = this.add.graphics();
+        panel.fillStyle(0x173b40, .97).fillRoundedRect(-205, -42, 410, 84, 18);
+        panel.lineStyle(3, 0xf3cc75).strokeRoundedRect(-205, -42, 410, 84, 18);
+        const star = this.add.graphics().fillStyle(0xf3cc75);
+        const points = [];
+        for (let i = 0; i < 10; i++) {
+            const angle = -Math.PI / 2 + i * Math.PI / 5;
+            const radius = i % 2 ? 11 : 23;
+            points.push({ x: -158 + Math.cos(angle) * radius, y: Math.sin(angle) * radius });
+        }
+        star.fillPoints(points, true);
+        const title = this.add.text(-122, -25, 'VITÓRIA!', {
+            fontFamily: 'Arial', fontSize: '29px', fontStyle: 'bold', color: '#fff2c9'
+        });
+        const detail = this.add.text(-122, 10, 'Missão concluída', {
+            fontFamily: 'Arial', fontSize: '17px', color: '#d8edc8'
+        });
+        const badge = this.add.container(500, 160, [panel, star, title, detail]).setDepth(30).setAlpha(0).setScale(.8);
+        this.tweens.add({ targets: badge, alpha: 1, scale: 1, duration: 300, ease: 'Back.Out',
+            hold: 1900, yoyo: true, onComplete: () => badge.destroy() });
     },
     showStage: function (title, message) {
         this.stageBanner?.destroy();

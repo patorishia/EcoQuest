@@ -126,7 +126,7 @@ var EcoVisuals = (() => {
         let seed=719;
         const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
         const drops=Array.from({length:110},()=>[random()*1500-250,random()*900-150,.65+random()*.7]);
-        return (time,progress)=>{
+        return (time,progress,secondStageUnlocked=false)=>{
             const strength=Math.max(0,1-progress);
             tint.clear(); sky.clear(); rain.clear(); dust.clear();
             tint.fillStyle(0x465b6c,.27*strength).fillRect(-500,-350,2000,1300);
@@ -160,7 +160,7 @@ var EcoVisuals = (() => {
                 dust.fillEllipse(x,y,5+(i%4)*4,2+(i%2));
             }
             rain.lineStyle(2,0xd1e8e5,.38*strength);
-            for(let i=0;i<Math.floor(drops.length*strength);i++) {
+            for(let i=0;i<Math.floor(drops.length*(secondStageUnlocked ? 0 : strength));i++) {
                 const [x,y,s]=drops[i];
                 const px=((x-time*.19*s+100000)%1500)-250;
                 const py=((y+time*.65*s+100000)%900)-150;

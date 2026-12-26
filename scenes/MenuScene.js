@@ -4,10 +4,10 @@ var Menu = new Phaser.Class({
     create: function () {
         EcoVisuals.mapPreview(this);
         const shade = this.add.graphics();
-        shade.fillStyle(0x344656, .24).fillRect(0,0,1000,600);
+        shade.fillStyle(0x344656, .24).fillRect(0, 0, 1000, 600);
         const panel = this.add.graphics();
-        panel.fillStyle(0x173b40, .96).fillRoundedRect(48, 62, 505, 470, 24);
-        panel.lineStyle(2, 0x80b699).strokeRoundedRect(48, 62, 505, 470, 24);
+        panel.fillStyle(0x173b40, .96).fillRoundedRect(48, 62, 505, 375, 24);
+        panel.lineStyle(2, 0x80b699).strokeRoundedRect(48, 62, 505, 375, 24);
         this.add.text(84, 98, 'AVENTURA AMBIENTAL', {
             fontFamily: 'Arial', fontSize: '15px', fontStyle: 'bold', color: '#b5dfa0'
         });
@@ -21,13 +21,11 @@ var Menu = new Phaser.Class({
         this.add.text(190, 359, 'Iniciar missão', {
             fontFamily: 'Arial', fontSize: '22px', fontStyle: 'bold', color: '#173c39'
         }).setOrigin(.5);
-        this.add.text(84, 428, 'Setas  ·  mover     Espaço  ·  saltar\nEnter  ·  começar     Esc  ·  menu', {
-            fontFamily: 'Arial', fontSize: '17px', color: '#b9d9c9', lineSpacing: 6
-        });
         this.add.sprite(760, 340, 'player', '5.png').setScale(1.15);
         this.add.image(850, 170, 'eco-ship').setScale(.8).setAngle(-12);
+        SoundSettings.addButton(this);
         const start = () => {
-            if (this.starting) return;
+            if (this.starting || this.scene.isActive('SoundOptions')) return;
             this.starting = true;
             this.scene.start('Intro');
         };

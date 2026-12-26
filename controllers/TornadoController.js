@@ -49,7 +49,7 @@ var TornadoController = new Phaser.Class({
         }
         if (this.sound) {
             if (strength > .1 && !this.sound.isPlaying) this.sound.play();
-            this.sound.setVolume(Math.min(.3, strength / 6.2 * .3));
+            this.sound.setVolume(.65 * Math.sqrt(Math.min(1, strength / 6.2)) * SoundSettings.values.wind);
             if (strength <= .1 && this.sound.isPlaying) this.sound.stop();
         }
         for (const side of [-1, 1]) for (let i=0;i<13;i++) {

@@ -12,10 +12,13 @@ var Game = new Phaser.Class({
         this.startedAt = null;
         this.invulnerableUntil = 0;
         this.finished = false;
+        this.celebrating = false;
+        this.victoryTransitioning = false;
         this.lastHintAt = -Infinity;
         this.nearHazard = null;
         this.firstFlagMessageShown = false;
         this.secondStageUnlocked = false;
+        this.passedTunnel = false;
         this.springHintShown = false;
         this.hazards = [];
         this.lastRegrowth = -1;
@@ -88,6 +91,7 @@ var Game = new Phaser.Class({
         this.flyController = new FlyController(this);
         this.tornadoController = new TornadoController(this);
         this.bombController = new BombController(this);
+        this.ambientAudio = new AmbientAudioController(this);
         this.player.play('player-idle');
         this.fly?.play('fly');
         this.tornado?.play('tornado');
@@ -207,13 +211,13 @@ var Game = new Phaser.Class({
     },
     setupCollisionEvents: function () {
         this.matter.world.on('collisionstart', event => {
-            if (this.finished) return;
+            if (this.finished || this.celebrating) return;
             for (const { bodyA, bodyB } of event.pairs) {
                 const a = bodyA.gameObject || bodyA.parent?.gameObject;
                 const b = bodyB.gameObject || bodyB.parent?.gameObject;
                 if (a === this.player && b) this.playerController.handleCollision(b);
                 else if (b === this.player && a) this.playerController.handleCollision(a);
-                if (this.finished) break;
+                if (this.finished || this.celebrating) break;
             }
         });
     },
@@ -281,6 +285,71 @@ var Game = new Phaser.Class({
         this.finished = true;
         this.scene.start(sceneKey, { time: this.totalGameTime });
     },
+    beginVictory: function () {
+        if (this.finished || this.celebrating) return;
+        this.celebrating = true;
+        const player = this.player;
+        const landingX = this.greenFlag.x - 230;
+        const floor = this.findGroundY(landingX, player.y - 20, player.y + 250) ?? (player.y + 64);
+        const halfHeight = this.isSmall ? 32 : 64;
+        const groundY = floor - halfHeight;
+        player.setVelocity(0, 0).setStatic(true);
+        const ui = this.scene.get('UI');
+        if (ui.sys.isActive()) ui.showVictoryBadge();
+        this.ambientAudio.suspend();
+        this.sound.stopAll();
+        this.cinematicAudio = new SceneAudio(this);
+        this.cinematicAudio.victoryCue('badge');
+        this.sound.play('victorySound', { volume: SoundSettings.values.cinema });
+        const ship = this.add.image(landingX + 260, floor - 550, 'eco-ship').setScale(.9).setDepth(4);
+        const settle = { x: player.x, y: player.y };
+        this.tweens.add({
+            targets: settle, y: groundY, duration: 450, ease: 'Sine.InOut',
+            onUpdate: () => player.setPosition(settle.x, settle.y)
+        });
+        this.tweens.add({
+            targets: ship, x: landingX, y: floor - 67, duration: 2000, delay: 500, ease: 'Sine.InOut',
+            onComplete: () => {
+                this.cinematicAudio.victoryCue('landing');
+                const walk = { x: player.x };
+                player.setFlipX(true).play('player-walk', true);
+                this.tweens.add({
+                    targets: walk, x: landingX, duration: Math.max(900, Math.abs(walk.x - landingX) * 5),
+                    ease: 'Linear', onUpdate: () => player.setPosition(walk.x, groundY),
+                    onComplete: () => {
+                        this.cinematicAudio.victoryCue('boarding');
+                        const jump = { t: 0 };
+                        this.tweens.add({
+                            targets: jump, t: 1, duration: 850, ease: 'Sine.InOut',
+                            onUpdate: () => {
+                                player.setPosition(landingX - 18 * jump.t,
+                                    groundY - 55 * jump.t - Math.sin(jump.t * Math.PI) * 28);
+                                player.setAlpha(1 - jump.t);
+                            },
+                            onComplete: () => {
+                                this.cinematicAudio.victoryCue('launch');
+                                player.setVisible(false);
+                                this.cameras.main.stopFollow();
+                                this.tweens.add({ targets: ship, x: landingX + 100, y: floor - 600,
+                                    scaleX: .55, scaleY: .55, duration: 2400, ease: 'Cubic.In',
+                                    onComplete: () => this.completeVictory() });
+                            }
+                        });
+                    }
+                });
+            }
+        });
+    },
+    completeVictory: function () {
+        if (this.victoryTransitioning) return;
+        this.victoryTransitioning = true;
+        this.tweens.killAll();
+        this.cameras.main.stopFollow().fadeOut(600, 16, 29, 42);
+        this.time.delayedCall(650, () => {
+            this.finished = true;
+            this.scene.start('Victory', { cinematicComplete: true, time: this.totalGameTime });
+        });
+    },
     unlockSecondStage: function () {
         if (!this.secondStageUnlocked) {
             this.secondStageUnlocked = true;
@@ -295,6 +364,10 @@ var Game = new Phaser.Class({
     },
     update: function (time, delta) {
         if (this.finished) return;
+        if (this.celebrating) {
+            if (Phaser.Input.Keyboard.JustDown(this.escapeKey)) this.completeVictory();
+            return;
+        }
         if (Phaser.Input.Keyboard.JustDown(this.escapeKey)) { this.finish('Menu'); return; }
         const atRecoveryFlag = this.secondStageUnlocked && !this.recoveryFlagUsed &&
             Math.abs(this.player.x - this.recoveryFlagPosition.x) < 55 &&
@@ -307,7 +380,9 @@ var Game = new Phaser.Class({
         }
         const total = this.totalPackaging + this.totalTrash;
         const progress = total ? (this.collectedPackaging + this.collectedTrash) / total : 1;
-        this.updateAtmosphere(time, progress);
+        if (this.player.x > 6678) this.passedTunnel = true;
+        this.ambientAudio.update(time, progress);
+        this.updateAtmosphere(time, progress, this.secondStageUnlocked);
         if (progress !== this.lastRegrowth) {
             this.lastRegrowth = progress;
             const flora = Math.max(0, Math.min(1, (progress - .25) / .6));

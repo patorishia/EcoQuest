@@ -2,7 +2,8 @@ var Victory = new Phaser.Class({
     Extends: Phaser.Scene,
     initialize: function Victory() { Phaser.Scene.call(this, { key: 'Victory' }); },
     create: function (data = {}) {
-        this.sound.play('victorySound');
+        SoundSettings.addButton(this);
+        if (!data.cinematicComplete) this.sound.play('victorySound', { volume: SoundSettings.values.cinema });
         EcoVisuals.mapPreview(this, 7500);
         const sunlight = this.add.graphics().setDepth(-24).setAlpha(0);
         sunlight.fillStyle(0xffdf83, .25).fillCircle(900, 90, 54);
@@ -37,15 +38,17 @@ var Victory = new Phaser.Class({
         results.push(label(82, 215, 'A Terra recuperou a luz e a vegetação. O alienígena regressa ao espaço com a nave reparada.', {
             fontSize: '22px', color: '#e0f0dc', lineSpacing: 6, wordWrap: { width: 435 }
         }));
-        const replay = this.add.rectangle(190, 430, 210, 54, 0xb9df78).setDepth(21).setInteractive({ useHandCursor: true });
-        const replayText = label(190, 430, 'Jogar outra vez', { fontSize: '20px', color: '#173b40', fontStyle: 'bold' }).setOrigin(.5);
-        replay.on('pointerup', () => this.scene.start('Game', {}));
-        const menu = label(385, 430, 'Menu', {
-            fontSize: '20px', color: '#e0f0dc', backgroundColor: '#285553', padding: { x: 16, y: 8 }
-        }).setOrigin(.5).setInteractive({ useHandCursor: true });
-        menu.on('pointerup', () => this.scene.start('Menu'));
-        results.push(replay, replayText, menu);
+        results.push(...addEndButtons(this, 185, 450, 21));
         results.forEach(item => item.setVisible(false));
+        if (data.cinematicComplete) {
+            this.tweens.killAll();
+            space.setAlpha(1);
+            ship.setDepth(7).setPosition(785, 250).setScale(.7);
+            alien.destroy();
+            caption.destroy();
+            results.forEach(item => item.setVisible(true));
+            return;
+        }
         const skip = this.add.text(950, 565, 'Saltar', {
             fontFamily: 'Arial', fontSize: '18px', color: '#e0f0dc', backgroundColor: '#173b40', padding: { x: 12, y: 6 }
         }).setOrigin(1, .5).setDepth(12).setInteractive({ useHandCursor: true });
@@ -104,6 +107,23 @@ var Victory = new Phaser.Class({
     }
 });
 
+function addEndButtons(scene, x, y, depth = 0) {
+    const buttons = [];
+    for (const [offset, title, fill, textColor, action] of [
+        [0, 'Jogar outra vez', 0xb9df78, '#173b40', () => scene.scene.start('Game', {})],
+        [230, 'Menu', 0x285553, '#edf5dc', () => scene.scene.start('Menu')]
+    ]) {
+        const button = scene.add.rectangle(x + offset, y, 210, 54, fill)
+            .setStrokeStyle(2, 0x80b699).setDepth(depth).setInteractive({ useHandCursor: true });
+        const label = scene.add.text(x + offset, y, title, {
+            fontFamily: 'Arial', fontSize: '20px', fontStyle: 'bold', color: textColor
+        }).setOrigin(.5).setDepth(depth + 1);
+        button.on('pointerup', action);
+        buttons.push(button, label);
+    }
+    return buttons;
+}
+
 function drawEndScreen(scene, title, color) {
     const { width } = scene.scale;
     EcoVisuals.mapPreview(scene);
@@ -116,13 +136,5 @@ function drawEndScreen(scene, title, color) {
     scene.add.text(width / 2, 205, title, {
         fontFamily: 'Arial', fontSize: '52px', color: '#fff2c9', fontStyle: 'bold'
     }).setOrigin(.5);
-    const button = scene.add.rectangle(width / 2, 305, 290, 56, color).setInteractive({ useHandCursor: true });
-    scene.add.text(button.x, button.y, 'Jogar outra vez', {
-        fontFamily: 'Arial', fontSize: '22px', color: '#173b40', fontStyle: 'bold'
-    }).setOrigin(.5);
-    button.once('pointerup', () => scene.scene.start('Game', {}));
-    const menu = scene.add.text(width / 2, 385, 'Voltar ao menu', {
-        fontFamily: 'Arial', fontSize: '20px', color: '#d8edc8', backgroundColor: '#285553', padding: { x: 16, y: 8 }
-    }).setOrigin(.5).setInteractive({ useHandCursor: true });
-    menu.once('pointerup', () => scene.scene.start('Menu'));
+    addEndButtons(scene, width / 2 - 115, 355);
 }

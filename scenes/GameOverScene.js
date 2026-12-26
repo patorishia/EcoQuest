@@ -4,5 +4,6 @@ var GameOver = new Phaser.Class({
     create: function (data = {}) {
         this.sound.play('gameOverSound');
         drawEndScreen(this, 'Fim do jogo', 0xffb3a5);
+        SoundSettings.addButton(this);
     }
 });

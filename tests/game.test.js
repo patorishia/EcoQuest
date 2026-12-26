@@ -236,3 +236,13 @@ test('a bandeira recupera as vidas uma vez e fica disponível se já estiverem c
     game.useRecoveryFlag();
     assert.equal(game.lives, 2);
 });
+
+test('os sons locais desaparecem fora do alcance', () => {
+    const Ambient = loadClass('controllers/AmbientAudioController.js', 'AmbientAudioController');
+    const audio = Object.create(Ambient.prototype);
+    assert.equal(audio.proximity(0, 0, 0, 0, 430), 1);
+    assert.equal(audio.proximity(500, 0, 0, 0, 430), 0);
+    assert.ok(audio.proximity(200, 0, 0, 0, 430) < audio.proximity(50, 0, 0, 0, 430));
+    assert.equal(audio.stormProximity(2450), 1);
+    assert.equal(audio.stormProximity(8000), 0);
+});

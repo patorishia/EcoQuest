@@ -3,6 +3,7 @@ var Intro = new Phaser.Class({
     initialize: function Intro() { Phaser.Scene.call(this, { key: 'Intro' }); },
     create: function () {
         this.page = 0;
+        this.storyAudio = new SceneAudio(this);
         this.leaving = false;
         this.pages = [
             ['01 · ÓRBITA DA TERRA', 'Uma nave fora de controlo',
@@ -39,6 +40,7 @@ var Intro = new Phaser.Class({
         else { this.page++; this.drawPage(); }
     },
     drawPage: function () {
+        this.storyAudio.storyPage(this.page);
         this.tweens.killAll();
         this.children.list.slice().forEach(object => object.destroy());
         this.storyRain = null;
@@ -110,11 +112,13 @@ var Intro = new Phaser.Class({
                 .setOrigin(.5).setDepth(11).setInteractive({ useHandCursor: true })
                 .on('pointerup', () => { this.page--; this.drawPage(); });
         }
-        this.add.text(970, 18, (this.page + 1) + ' / ' + this.pages.length, {
+        this.add.text(915, 27, (this.page + 1) + ' / ' + this.pages.length, {
             fontFamily: 'Arial', fontSize: '17px', color: '#fff2c9', backgroundColor: '#173b40', padding: { x: 9, y: 5 }
         }).setOrigin(1, 0).setDepth(11);
+        SoundSettings.addButton(this);
     },
     update: function (time) {
+        this.storyAudio.storyMusic(time, this.page);
         if (this.storyTrail) {
             const { ship, trail } = this.storyTrail;
             trail.clear().lineStyle(3, 0x9fe5d6, .5);

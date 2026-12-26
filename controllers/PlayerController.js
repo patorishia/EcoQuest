@@ -92,7 +92,7 @@ var PlayerController = new Phaser.Class({
                 break;
             case 'greenFlag':
                 if (this.scene.collectedTrash === this.scene.totalTrash && this.scene.collectedPackaging === this.scene.totalPackaging) {
-                    this.scene.finish('Victory');
+                    this.scene.beginVictory();
                 } else {
                     this.scene.hint('Recolhe todos os itens antes de terminar.');
                 }

@@ -41,7 +41,6 @@ var Loading = new Phaser.Class({
         this.load.audio('victorySound', 'Assets/Audio/Victory.mp3'); // Carregue o som de Game Over
         this.load.audio('explosionSound2', 'Assets/Audio/explosion2.mp3');
         this.load.audio('explosionSound', 'Assets/Audio/explosion.wav'); // Carregue o som de Game Over
-        this.load.audio('flySound', 'Assets/Audio/fly.wav'); // Carregue o som de Game Over
         this.load.audio('popSound', 'Assets/Audio/pop.wav'); // Carregue o som de Game Over
         this.load.audio('songSound', 'Assets/Audio/song.ogg'); // Carregue o som de Game Over
         this.load.audio('fuseSound', 'Assets/Audio/fuse.ogg'); // Carregue o som de Game Over
@@ -49,6 +48,7 @@ var Loading = new Phaser.Class({
     },
 
     create: function() {
+        SoundSettings.apply(this.sound);
         EcoVisuals.create(this);
         this.scene.start('Menu');
     }
